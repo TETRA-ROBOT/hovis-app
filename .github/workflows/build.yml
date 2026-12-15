@@ -17,8 +17,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # Accepts the SDK licences so the Android Gradle plugin can download the platform it needs.
-      - uses: android-actions/setup-android@v3
+      # The runner image ships an Android SDK; accept its licences and add the platform this app compiles against.
+      - name: Android SDK licences and platform
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platforms;android-37" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
       - run: ./gradlew test assembleRelease
