@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HOVIS</string>
+    <string name="app_title">HOVIS 리모컨</string>
+    <string name="home_subtitle">호비스 로봇을 휴대폰으로 조종해요</string>
+
+    <!-- Connection status chip -->
+    <string name="status_idle">연결 안 됨</string>
+    <string name="status_connecting">연결 중… (%1$d/%2$d)</string>
+    <string name="status_reconnecting">다시 연결 중… (%1$d/%2$d)</string>
+    <string name="status_connected">연결됨 · %1$s</string>
+    <string name="status_failed">연결 실패</string>
+    <string name="status_demo">체험 모드</string>
+
+    <!-- Common actions -->
+    <string name="action_connect">로봇 연결</string>
+    <string name="action_disconnect">연결 끊기</string>
+    <string name="action_demo">체험 모드</string>
+    <string name="action_demo_stop">체험 끝내기</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_close">닫기</string>
+    <string name="action_packets">패킷 보기</string>
+    <string name="action_settings">설정</string>
+    <string name="action_help">도움말</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_save">저장</string>
+    <string name="action_delete">삭제</string>
+
+    <!-- Home -->
+    <string name="home_demo_hint">로봇이 없어도 체험 모드로 모든 화면을 써 볼 수 있어요. 보낸 패킷은 화면에만 보여요.</string>
+    <string name="home_connected_hint">로봇과 연결됐어요. 아래에서 조종 화면을 골라요.</string>
+    <string name="home_idle_hint">먼저 ‘로봇 연결’을 누르거나, 로봇 없이 ‘체험 모드’로 시작해요.</string>
+    <string name="home_pick_screen">조종 화면 고르기</string>
+    <string name="mode_remote">리모컨</string>
+    <string name="mode_remote_desc">앞뒤·좌우로 움직이고 1·2·3 버튼을 눌러요</string>
+    <string name="mode_fighter">파이터</string>
+    <string name="mode_fighter_desc">격투 로봇용 조이스틱 (패드 3개)</string>
+    <string name="mode_motion">모션·태스크</string>
+    <string name="mode_motion_desc">모션 번호 실행, 태스크 실행·정지, 내 버튼</string>
+
+    <!-- Connect -->
+    <string name="connect_title">로봇 연결</string>
+    <string name="connect_paired">짝지은(페어링한) 기기</string>
+    <string name="connect_found">주변에서 찾은 기기</string>
+    <string name="connect_scan">주변 기기 찾기</string>
+    <string name="connect_scanning">찾는 중…</string>
+    <string name="connect_stop_scan">그만 찾기</string>
+    <string name="connect_none_paired">짝지은 기기가 없어요. ‘주변 기기 찾기’를 눌러 보세요.</string>
+    <string name="connect_none_found">아직 찾은 기기가 없어요.</string>
+    <string name="connect_robot_badge">로봇 같아요</string>
+    <string name="connect_unknown_name">이름 없는 기기</string>
+    <string name="connect_need_permission">주변 블루투스 기기를 찾고 연결하려면 권한이 필요해요.</string>
+    <string name="connect_grant">권한 허용</string>
+    <string name="connect_permission_denied">권한이 없으면 로봇과 연결할 수 없어요. 휴대폰 설정 → 앱 → HOVIS → 권한에서 ‘근처 기기’를 허용해 주세요.</string>
+    <string name="connect_bt_off">블루투스가 꺼져 있어요.</string>
+    <string name="connect_bt_on">블루투스 켜기</string>
+    <string name="connect_no_bt">이 기기에는 블루투스가 없어요. 체험 모드로 써 보세요.</string>
+    <string name="connect_tip">로봇 이름은 보통 ‘HOVIS’ 예요. 처음 연결할 때 PIN(비밀번호)을 물으면 0000 을 넣으세요.</string>
+    <string name="connect_failed_title">연결하지 못했어요</string>
+    <string name="connect_failed_body">로봇 전원과 블루투스 모듈(DRI-0010)을 확인해 주세요.</string>
+    <string name="connect_failed_tip1">로봇 제어기(DRC)를 켜고 오른쪽 화살표 버튼을 눌러 블루투스 모드로 바꿨나요?</string>
+    <string name="connect_failed_tip2">처음이라면 휴대폰 블루투스 설정에서 ‘HOVIS’ 와 짝을 지어 주세요. PIN 은 0000 이에요.</string>
+    <string name="connect_failed_tip3">로봇과 휴대폰을 10 m 안으로 가까이 두세요.</string>
+    <string name="connect_failed_tip4">다른 휴대폰이 이미 로봇에 연결되어 있으면 그 연결을 먼저 끊어 주세요.</string>
+    <string name="connect_location_hint">Android 11 이하에서는 위치(GPS)도 켜야 주변 기기를 찾을 수 있어요.</string>
+    <string name="connect_connecting_to">%1$s 에 연결하는 중… (%2$d/%3$d)</string>
+    <string name="connect_open_bt_settings">블루투스 설정 열기</string>
+
+    <!-- Control screens -->
+    <string name="not_connected_snack">로봇이 연결되지 않았어요. ‘로봇 연결’ 또는 ‘체험 모드’를 눌러 주세요.</string>
+    <string name="last_packet_none">버튼을 누르면 보낸 패킷이 여기에 보여요</string>
+    <string name="channel_chip">채널 %1$d</string>
+
+    <string name="remote_title">리모컨</string>
+    <string name="remote_forward">앞으로</string>
+    <string name="remote_backward">뒤로</string>
+    <string name="remote_turn_left">왼쪽 돌기</string>
+    <string name="remote_turn_right">오른쪽 돌기</string>
+    <string name="remote_stop">멈춤</string>
+    <string name="remote_button">버튼 %1$d</string>
+    <string name="remote_hint">버튼을 한 번 누르면 코드를 한 번 보내요(예전 앱과 같아요). 로봇이 계속 움직이면 가운데 ‘멈춤’을 눌러요.</string>
+
+    <string name="fighter_title">파이터</string>
+    <string name="fighter_main">메인</string>
+    <string name="fighter_move">이동</string>
+    <string name="fighter_attack">공격</string>
+    <string name="fighter_ready">READY</string>
+    <string name="fighter_red">빨강</string>
+    <string name="fighter_black">검정</string>
+    <string name="fighter_blue">파랑</string>
+    <string name="fighter_green">초록</string>
+    <string name="dir_up">위</string>
+    <string name="dir_down">아래</string>
+    <string name="dir_left">왼쪽</string>
+    <string name="dir_right">오른쪽</string>
+    <string name="dir_center">가운데</string>
+    <string name="dir_ok">OK</string>
+
+    <string name="motion_title">모션·태스크</string>
+    <string name="motion_section">모션</string>
+    <string name="motion_number">모션 번호 (0~127)</string>
+    <string name="motion_flag">준비 자세 옵션 (flag 1)</string>
+    <string name="motion_flag_help">켜면 flag 1, 끄면 flag 0 을 보내요. 로봇에 따라 다를 수 있어요.</string>
+    <string name="motion_play">모션 실행</string>
+    <string name="motion_stop">모션 정지</string>
+    <string name="motion_minus">모션 번호 1 줄이기</string>
+    <string name="motion_plus">모션 번호 1 늘리기</string>
+    <string name="task_section">태스크</string>
+    <string name="task_run">태스크 실행</string>
+    <string name="task_stop">태스크 정지</string>
+    <string name="custom_section">내 버튼</string>
+    <string name="custom_hint">길게 누르면 고치거나 지울 수 있어요.</string>
+    <string name="custom_add">버튼 추가</string>
+    <string name="custom_edit_title">버튼 고치기</string>
+    <string name="custom_new_title">새 버튼</string>
+    <string name="custom_label">이름</string>
+    <string name="custom_kind_motion">모션 번호</string>
+    <string name="custom_kind_remocon">리모컨 코드</string>
+    <string name="custom_value_motion">모션 번호 (0~127)</string>
+    <string name="custom_value_remocon">코드 (16진수 00~FF)</string>
+    <string name="custom_invalid">값을 확인해 주세요</string>
+    <string name="custom_reset">기본 버튼으로 되돌리기</string>
+    <string name="custom_motion_value">모션 %1$d</string>
+    <string name="custom_remocon_value">코드 %1$s</string>
+
+    <string name="settings_title">설정</string>
+    <string name="settings_channel">리모컨 채널</string>
+    <string name="settings_channel_help">로봇 태스크가 기다리는 채널과 같아야 해요. 보통은 채널 0 (0x61) 이에요.</string>
+    <string name="settings_vibrate">버튼을 누를 때 진동</string>
+    <string name="settings_buttons">내 버튼</string>
+    <string name="settings_about">앱 정보</string>
+    <string name="settings_version">버전 %1$s</string>
+    <string name="settings_about_body">HOVIS 교육용 로봇을 블루투스(DRI-0010)로 조종하는 앱이에요. Apache-2.0 오픈소스.</string>
+    <string name="settings_reset_done">기본 버튼으로 되돌렸어요</string>
+
+    <string name="packets_title">패킷 보기</string>
+    <string name="packets_clear">지우기</string>
+    <string name="packets_empty">아직 보낸 패킷이 없어요.</string>
+    <string name="packets_format_hint">FF FF 크기 ID 명령 체크섬1 체크섬2 데이터…</string>
+    <string name="packet_status_sent">보냄</string>
+    <string name="packet_status_demo">체험</string>
+    <string name="packet_status_not_connected">연결 안 됨</string>
+    <string name="packet_status_failed">실패</string>
+    <string name="packet_status_received">받음</string>
+
+    <string name="help_title">도움말</string>
+    <string name="help_steps_title">처음 시작하기</string>
+    <string name="help_step1">블루투스 모듈(DRI-0010)을 로봇 제어기(DRC)에 꽂아요.</string>
+    <string name="help_step2">로봇 전원을 켜고, DRC 의 오른쪽 화살표 버튼을 눌러 블루투스 모드로 바꿔요.</string>
+    <string name="help_step3">기본 태스크라면 MODE → 오른쪽 → OK 를 눌러 리모컨 신호를 받게 해요. 직접 만든 태스크라면 MODE 버튼으로 태스크를 실행해요.</string>
+    <string name="help_step4">휴대폰 설정 → 블루투스에서 ‘HOVIS’ 를 찾아 짝을 지어요(페어링). PIN(비밀번호)은 0000 이에요.</string>
+    <string name="help_step5">이 앱에서 ‘로봇 연결’을 누르고 목록에서 로봇을 골라요.</string>
+    <string name="help_step6">리모컨 · 파이터 · 모션·태스크 중 하나를 골라 조종해요.</string>
+    <string name="help_codes_title">버튼을 누르면 로봇이 무엇을 하나요?</string>
+    <string name="help_codes_body">앱은 버튼마다 정해진 ‘리모컨 코드’만 보내요. 로봇이 그 코드를 받고 어떤 동작을 할지는 로봇에 들어 있는 태스크 프로그램(DR-Visual Logic 으로 만든 것)이 정해요. 그래서 같은 버튼이라도 로봇과 태스크에 따라 다르게 움직일 수 있어요.</string>
+    <string name="help_codes_table_title">리모컨 화면이 보내는 코드</string>
+    <string name="help_channel_title">채널</string>
+    <string name="help_channel_body">설정에서 채널 0~9 를 고를 수 있어요. 채널 0 은 0x61, 채널 9 는 0x6A 로 보내요. 로봇 태스크와 채널이 맞아야 해요.</string>
+    <string name="help_trouble_title">잘 안 될 때</string>
+    <string name="help_teacher_title">선생님께</string>
+    <string name="help_teacher_body">화면 위쪽의 ‘패킷 보기’를 누르면 보낸 패킷을 16진수로 볼 수 있어요. 체험 모드에서는 로봇 없이도 어떤 바이트가 나가는지 보여 줄 수 있어요. 모션 번호와 태스크 실행·정지는 ‘모션·태스크’ 화면에 있어요.</string>
+    <string name="help_replaced_title">예전 앱 대신 이 앱을 쓰세요</string>
+    <string name="help_replaced_body">이 앱은 예전의 ‘로봇 리모콘(호비스 블루투스 리모콘)’과 ‘HOVIS Fighter’ 앱을 하나로 바꾼 앱이에요. 버튼마다 예전 앱과 똑같은 코드를 보내요. 예전 앱과 달리 연결이 끊기면 스스로 다시 연결하고, 보낸 패킷을 볼 수 있어요.</string>
+
+    <!-- Added with the screens -->
+    <string name="home_footer">HOVIS 로봇(휴림에이텍 로봇사업부)을 위한 Apache-2.0 오픈소스 앱</string>
+    <string name="home_reconnect_last">지난번 로봇 다시 연결: %1$s</string>
+    <string name="connect_open_app_settings">앱 설정 열기</string>
+    <string name="fighter_hint">누르는 순간 보내요. 노란 테두리 버튼은 누르고 있는 동안 1초마다 다시 보내요.</string>
+    <string name="task_help">로봇에 들어 있는 태스크 프로그램을 시작(PLAY_TASK 0)하거나 멈춰요(254).</string>
+    <string name="settings_company">HOVIS 는 휴림에이텍 로봇사업부의 교육용 로봇이에요.</string>
+    <string name="settings_license">Apache License 2.0 으로 배포하는 오픈소스예요.</string>
+    <string name="help_fighter_table_title">파이터 화면이 보내는 코드</string>
+    <string name="help_col_button">버튼</string>
+    <string name="help_col_code">코드</string>
+    <string name="help_col_repeat">누르고 있으면</string>
+    <string name="help_repeat_yes">%1$d ms 마다 다시</string>
+    <string name="help_repeat_no">한 번만</string>
+    <string name="help_trouble_reconnect">연결이 끊기면 앱이 스스로 다시 연결해요(최대 5번). 그래도 안 되면 ‘다시 시도’를 눌러요.</string>
+</resources>

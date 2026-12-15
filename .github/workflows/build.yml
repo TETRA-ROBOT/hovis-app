@@ -1,0 +1,71 @@
+# Runs the unit tests and builds the APK on every version tag (v1.0.0 ...) or by hand.
+# A version tag also publishes the APK as a GitHub Release (the tag must match versionName in app/build.gradle.kts).
+# There is no release key yet: the release APK is signed with the runner's debug key, so it installs
+# as-is but cannot update a build signed with a different key.
+name: build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Accepts the SDK licences so the Android Gradle plugin can download the platform it needs.
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew test assembleRelease
+      - name: Name the APK after the version
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/hovis-app-$version.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hovis-app-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches versionName
+        run: |
+          version="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match versionName $version" >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: hovis-app-apk
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: HOVIS 리모컨 ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            ## 내려받기 / Download
+            | 파일 / File | 대상 / For |
+            |---|---|
+            | `hovis-app-*.apk` | Android 7.0 이상 / Android 7.0 or newer |
+
+            Play 스토어 밖에서 받은 앱이라 설치할 때 **출처를 알 수 없는 앱 설치**를 허용해야 해요.
+            The APK is not from the Play Store: allow **Install unknown apps** for your browser or file manager.
+
+            로봇이 없어도 **체험 모드**로 모든 화면을 써 볼 수 있어요.
+            No robot? **Demo mode** shows every screen and the packets it would send.
+          files: dist/*.apk

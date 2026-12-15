@@ -1,0 +1,94 @@
+package io.github.tetrarobot.hovis.data
+
+import android.content.Context
+import io.github.tetrarobot.hovis.protocol.Drc
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** A user-made button on the 모션·태스크 screen. */
+data class CustomButton(val label: String, val kind: Kind, val value: Int) {
+    enum class Kind { MOTION, REMOCON }
+}
+
+/** Small settings store on SharedPreferences (no extra dependency). */
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("hovis", Context.MODE_PRIVATE)
+
+    private val _channel = MutableStateFlow(sp.getInt(KEY_CHANNEL, Drc.DEFAULT_CHANNEL).coerceIn(0, Drc.CHANNEL_COUNT - 1))
+    val channel: StateFlow<Int> = _channel.asStateFlow()
+
+    private val _vibrate = MutableStateFlow(sp.getBoolean(KEY_VIBRATE, true))
+    val vibrate: StateFlow<Boolean> = _vibrate.asStateFlow()
+
+    private val _motionFlag = MutableStateFlow(sp.getInt(KEY_MOTION_FLAG, 1).coerceIn(0, 1))
+    val motionFlag: StateFlow<Int> = _motionFlag.asStateFlow()
+
+    private val _buttons = MutableStateFlow(loadButtons())
+    val buttons: StateFlow<List<CustomButton>> = _buttons.asStateFlow()
+
+    val lastAddress: String? get() = sp.getString(KEY_LAST_ADDRESS, null)
+    val lastName: String? get() = sp.getString(KEY_LAST_NAME, null)
+
+    fun setChannel(value: Int) {
+        val v = value.coerceIn(0, Drc.CHANNEL_COUNT - 1)
+        _channel.value = v
+        sp.edit().putInt(KEY_CHANNEL, v).apply()
+    }
+
+    fun setVibrate(value: Boolean) {
+        _vibrate.value = value
+        sp.edit().putBoolean(KEY_VIBRATE, value).apply()
+    }
+
+    fun setMotionFlag(value: Int) {
+        val v = value.coerceIn(0, 1)
+        _motionFlag.value = v
+        sp.edit().putInt(KEY_MOTION_FLAG, v).apply()
+    }
+
+    fun setLastDevice(address: String, name: String) {
+        sp.edit().putString(KEY_LAST_ADDRESS, address).putString(KEY_LAST_NAME, name).apply()
+    }
+
+    fun setButtons(list: List<CustomButton>) {
+        _buttons.value = list
+        val arr = JSONArray()
+        list.forEach { arr.put(JSONObject().put("label", it.label).put("kind", it.kind.name).put("value", it.value)) }
+        sp.edit().putString(KEY_BUTTONS, arr.toString()).apply()
+    }
+
+    fun resetButtons() = setButtons(DEFAULT_BUTTONS)
+
+    private fun loadButtons(): List<CustomButton> {
+        val raw = sp.getString(KEY_BUTTONS, null) ?: return DEFAULT_BUTTONS
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.getJSONObject(i)
+                val kind = runCatching { CustomButton.Kind.valueOf(o.getString("kind")) }.getOrNull() ?: return@mapNotNull null
+                CustomButton(o.optString("label"), kind, o.getInt("value").coerceIn(0, 255))
+            }
+        } catch (e: Exception) {
+            DEFAULT_BUTTONS
+        }
+    }
+
+    companion object {
+        private const val KEY_CHANNEL = "channel"
+        private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_MOTION_FLAG = "motion_flag"
+        private const val KEY_BUTTONS = "custom_buttons"
+        private const val KEY_LAST_ADDRESS = "last_address"
+        private const val KEY_LAST_NAME = "last_name"
+
+        val DEFAULT_BUTTONS = listOf(
+            CustomButton("모션 1", CustomButton.Kind.MOTION, 1),
+            CustomButton("모션 2", CustomButton.Kind.MOTION, 2),
+            CustomButton("모션 3", CustomButton.Kind.MOTION, 3),
+            CustomButton("코드 01", CustomButton.Kind.REMOCON, 0x01),
+        )
+    }
+}
