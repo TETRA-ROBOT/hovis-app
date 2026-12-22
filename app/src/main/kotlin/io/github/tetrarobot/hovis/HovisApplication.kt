@@ -7,6 +7,7 @@ import io.github.tetrarobot.hovis.lite.Pose
 import io.github.tetrarobot.hovis.link.LinkState
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.link.ServoBus
+import io.github.tetrarobot.hovis.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +30,11 @@ class HovisApplication : Application() {
     /** HOVIS Lite control (status, driving, joints, map and autonomy, grasp). */
     lateinit var lite: LiteController
         private set
+    /** Checks GitHub for a newer release and installs it when the user agrees. */
+    lateinit var updater: Updater
+        private set
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     /** The Lite controller's thread: every call into [lite] goes through it. */
     val liteScope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
 
@@ -39,6 +45,7 @@ class HovisApplication : Application() {
         prefs = Prefs(this)
         link = RobotLink(this, prefs)
         servoBus = ServoBus(this)
+        updater = Updater(this, prefs, appScope)
         lite = LiteController(liteScope, System::currentTimeMillis, prefs.lite.value, appChannel = { prefs.channel.value }, save = prefs::setLite)
         liteScope.launch { loadMap() }
         // The Lite controller follows the link: a new connection (or demo) starts it, anything else stops it.

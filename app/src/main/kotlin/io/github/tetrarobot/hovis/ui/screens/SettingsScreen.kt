@@ -17,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,16 +34,18 @@ import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.protocol.Drc
 import io.github.tetrarobot.hovis.ui.components.SectionCard
+import io.github.tetrarobot.hovis.update.Updater
 
 /** The newest GitHub release; GitHub redirects /latest to the current tag's page with the APK. */
-private const val RELEASES_URL = "https://github.com/TETRA-ROBOT/hovis-app/releases/latest"
+private const val RELEASES_URL = Updater.RELEASES_PAGE
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(prefs: Prefs) {
+fun SettingsScreen(prefs: Prefs, updater: Updater) {
     val context = LocalContext.current
     val channel by prefs.channel.collectAsState()
     val vibrate by prefs.vibrate.collectAsState()
+    val autoUpdate by prefs.autoUpdate.collectAsState()
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
     }
@@ -79,6 +83,36 @@ fun SettingsScreen(prefs: Prefs) {
             }
         }
 
+        SectionCard(stringResource(R.string.settings_update)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_auto_update), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.settings_auto_update_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Switch(checked = autoUpdate, onCheckedChange = prefs::setAutoUpdate)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { updater.check(manual = true) }) { Text(stringResource(R.string.settings_check_update)) }
+                OutlinedButton(onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
+                    } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.settings_latest_release)) }
+            }
+            Text(
+                stringResource(R.string.settings_latest_release_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         SectionCard(stringResource(R.string.settings_buttons)) {
             OutlinedButton(onClick = {
                 prefs.resetButtons()
@@ -90,18 +124,6 @@ fun SettingsScreen(prefs: Prefs) {
             Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.settings_about_body), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.settings_company), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
-                } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
-                }
-            }) { Text(stringResource(R.string.settings_latest_release)) }
-            Text(
-                stringResource(R.string.settings_latest_release_help),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Text(
                 stringResource(R.string.settings_license),
                 style = MaterialTheme.typography.bodySmall,

@@ -38,6 +38,8 @@ import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.link.ServoBus
 import io.github.tetrarobot.hovis.ui.components.ScreenTopBar
+import io.github.tetrarobot.hovis.ui.components.UpdateDialog
+import io.github.tetrarobot.hovis.update.Updater
 import io.github.tetrarobot.hovis.ui.lite.LiteDashScreen
 import io.github.tetrarobot.hovis.ui.lite.LiteGraspScreen
 import io.github.tetrarobot.hovis.ui.lite.LiteJointsScreen
@@ -71,7 +73,7 @@ enum class Screen(val titleRes: Int, val landscape: Boolean = false, val lite: B
 
 /** Whole-app shell: a tiny back stack (no navigation library), the top bar, snackbars and the packet sheet. */
 @Composable
-fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
+fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus, updater: Updater) {
     var stackNames by rememberSaveable { mutableStateOf(listOf(Screen.HOME.name)) }
     val screen = Screen.valueOf(stackNames.last())
     var showPackets by rememberSaveable { mutableStateOf(false) }
@@ -86,6 +88,9 @@ fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
     }
 
     BackHandler(enabled = stackNames.size > 1) { back() }
+
+    // Look for a newer release once per start (the updater itself waits 12 hours between checks).
+    LaunchedEffect(updater) { updater.autoCheck() }
 
     // Control screens run in landscape like the old apps, full screen and with the display kept on.
     val context = LocalContext.current
@@ -149,7 +154,7 @@ fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
                     Screen.FIGHTER -> FighterScreen(link = link, prefs = prefs)
                     Screen.MOTION -> MotionScreen(link = link, prefs = prefs)
                     Screen.SERVO -> ServoScreen(bus = servoBus)
-                    Screen.SETTINGS -> SettingsScreen(prefs = prefs)
+                    Screen.SETTINGS -> SettingsScreen(prefs = prefs, updater = updater)
                     Screen.HELP -> HelpScreen()
                     Screen.LITE -> LiteDashScreen(link = link, prefs = prefs, onConnect = { go(Screen.CONNECT) })
                     Screen.LITE_MAP -> LiteMapScreen(link = link, onConnect = { go(Screen.CONNECT) })
@@ -165,6 +170,7 @@ fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
     if (showPackets) {
         PacketSheet(link = link, onDismiss = { showPackets = false })
     }
+    UpdateDialog(updater)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

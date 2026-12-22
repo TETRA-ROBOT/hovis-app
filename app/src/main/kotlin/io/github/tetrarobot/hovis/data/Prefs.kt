@@ -35,6 +35,16 @@ class Prefs(context: Context) {
     /** HOVIS Lite control settings (drive mode, calibration, sensor, autonomy, taught arm poses). */
     val lite: StateFlow<LiteSettings> = _lite.asStateFlow()
 
+    private val _autoUpdate = MutableStateFlow(sp.getBoolean(KEY_AUTO_UPDATE, true))
+    /** Check GitHub for a newer release when the app starts. */
+    val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
+
+    /** When the last update check finished (ms since the epoch). */
+    val lastUpdateCheck: Long get() = sp.getLong(KEY_LAST_UPDATE_CHECK, 0)
+
+    /** A release version the user chose to skip; the automatic check stays quiet about it. */
+    val skippedVersion: String? get() = sp.getString(KEY_SKIPPED_VERSION, null)
+
     /** Baud rate of the last USB-serial connection (the DRC's default is 115200). */
     val usbBaud: Int get() = sp.getInt(KEY_USB_BAUD, Herkulex.DEFAULT_BAUD)
 
@@ -61,6 +71,19 @@ class Prefs(context: Context) {
     fun setLite(value: LiteSettings) {
         _lite.value = value
         sp.edit().putString(KEY_LITE, LiteJson.write(value)).apply()
+    }
+
+    fun setAutoUpdate(value: Boolean) {
+        _autoUpdate.value = value
+        sp.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
+    }
+
+    fun setLastUpdateCheck(value: Long) {
+        sp.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
+    }
+
+    fun setSkippedVersion(value: String) {
+        sp.edit().putString(KEY_SKIPPED_VERSION, value).apply()
     }
 
     fun setUsbBaud(value: Int) {
@@ -103,6 +126,9 @@ class Prefs(context: Context) {
         private const val KEY_LAST_NAME = "last_name"
         private const val KEY_LITE = "lite_settings"
         private const val KEY_USB_BAUD = "usb_baud"
+        private const val KEY_AUTO_UPDATE = "auto_update"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
+        private const val KEY_SKIPPED_VERSION = "skipped_version"
 
         val DEFAULT_BUTTONS = listOf(
             CustomButton("모션 1", CustomButton.Kind.MOTION, 1),

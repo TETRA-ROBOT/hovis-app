@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         val app = application as HovisApplication
         setContent {
             HovisTheme {
-                HovisApp(app.link, app.prefs, app.servoBus)
+                HovisApp(app.link, app.prefs, app.servoBus, app.updater)
             }
         }
     }
