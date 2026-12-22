@@ -53,10 +53,13 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.data.Prefs
+import io.github.tetrarobot.hovis.link.LinkKind
 import io.github.tetrarobot.hovis.link.LinkState
+import io.github.tetrarobot.hovis.link.UsbAdapter
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.protocol.HovisBluetooth
 import io.github.tetrarobot.hovis.ui.components.SectionCard
+import io.github.tetrarobot.hovis.ui.components.usbFailureText
 import io.github.tetrarobot.hovis.ui.theme.HovisColors
 
 /** A Bluetooth device row. */
@@ -203,7 +206,12 @@ fun ConnectScreen(link: RobotLink, prefs: Prefs, onDone: () -> Unit) {
                     Text(s.address, style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(onClick = { link.disconnect() }) { Text(stringResource(R.string.action_disconnect)) }
                 }
-                is LinkState.Failed -> SectionCard(stringResource(R.string.connect_failed_title)) {
+                is LinkState.Failed -> if (s.kind == LinkKind.USB) SectionCard(stringResource(R.string.connect_failed_title)) {
+                    Text(usbFailureText(s.reason), style = MaterialTheme.typography.bodyLarge)
+                    listOf(R.string.usb_tip1, R.string.usb_tip2, R.string.usb_tip3)
+                        .forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                    Button(onClick = { picked = true; link.retry() }) { Text(stringResource(R.string.action_retry)) }
+                } else SectionCard(stringResource(R.string.connect_failed_title)) {
                     Text(stringResource(R.string.connect_failed_body), style = MaterialTheme.typography.bodyLarge)
                     listOf(R.string.connect_failed_tip1, R.string.connect_failed_tip2, R.string.connect_failed_tip3, R.string.connect_failed_tip4)
                         .forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
@@ -215,6 +223,10 @@ fun ConnectScreen(link: RobotLink, prefs: Prefs, onDone: () -> Unit) {
                 else -> Text(stringResource(R.string.connect_tip), style = MaterialTheme.typography.bodyMedium)
             }
         }
+
+        // Wired: a USB-RS232 adapter on USB OTG, to the controller's serial port
+        item { UsbSection(link, prefs, onPick = { picked = true }) }
+        item { Header(stringResource(R.string.connect_bt_title), Modifier.padding(top = 4.dp)) }
 
         // Blockers: no Bluetooth, no permission, Bluetooth off
         when {
@@ -330,5 +342,58 @@ private fun openAppSettings(context: Context) {
         context.startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null)),
         )
+    }
+}
+
+/** USB-serial adapters (USB-RS232 cable to the DRC), a baud rate and a connect button. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun UsbSection(link: RobotLink, prefs: Prefs, onPick: () -> Unit) {
+    val context = LocalContext.current
+    var adapters by remember { mutableStateOf(link.usbAdapters()) }
+    var chosen by remember { mutableStateOf<String?>(null) }
+    var baud by remember { mutableStateOf(prefs.usbBaud) }
+    DisposableEffect(link) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                adapters = link.usbAdapters()
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED)
+            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED) // system broadcast
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    val current: UsbAdapter? = adapters.firstOrNull { it.key == chosen } ?: adapters.firstOrNull()
+    SectionCard(stringResource(R.string.connect_usb_title)) {
+        Text(stringResource(R.string.connect_usb_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (adapters.isEmpty()) {
+            Text(stringResource(R.string.connect_usb_none), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            adapters.forEach { a ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.RadioButton(selected = a.key == current?.key, onClick = { chosen = a.key })
+                    Column {
+                        Text(a.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(a.ids, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(9600, 57600, 115200).forEach { b ->
+                    androidx.compose.material3.FilterChip(selected = b == baud, onClick = { baud = b }, label = { Text(b.toString()) })
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { current?.let { onPick(); link.connectUsb(it, baud) } },
+                enabled = current != null,
+                modifier = Modifier.weight(1f),
+            ) { Text(stringResource(R.string.connect_usb_connect)) }
+            OutlinedButton(onClick = { adapters = link.usbAdapters() }) { Text(stringResource(R.string.connect_usb_refresh)) }
+        }
     }
 }

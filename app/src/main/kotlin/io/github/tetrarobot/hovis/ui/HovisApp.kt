@@ -38,6 +38,11 @@ import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.link.ServoBus
 import io.github.tetrarobot.hovis.ui.components.ScreenTopBar
+import io.github.tetrarobot.hovis.ui.lite.LiteDashScreen
+import io.github.tetrarobot.hovis.ui.lite.LiteGraspScreen
+import io.github.tetrarobot.hovis.ui.lite.LiteJointsScreen
+import io.github.tetrarobot.hovis.ui.lite.LiteMapScreen
+import io.github.tetrarobot.hovis.ui.lite.LiteSettingsScreen
 import io.github.tetrarobot.hovis.ui.screens.ConnectScreen
 import io.github.tetrarobot.hovis.ui.screens.FighterScreen
 import io.github.tetrarobot.hovis.ui.screens.HelpScreen
@@ -48,7 +53,7 @@ import io.github.tetrarobot.hovis.ui.screens.RemoteScreen
 import io.github.tetrarobot.hovis.ui.screens.ServoScreen
 import io.github.tetrarobot.hovis.ui.screens.SettingsScreen
 
-enum class Screen(val titleRes: Int, val landscape: Boolean = false) {
+enum class Screen(val titleRes: Int, val landscape: Boolean = false, val lite: Boolean = false) {
     HOME(R.string.app_title),
     CONNECT(R.string.connect_title),
     REMOTE(R.string.remote_title, landscape = true),
@@ -57,6 +62,11 @@ enum class Screen(val titleRes: Int, val landscape: Boolean = false) {
     SERVO(R.string.servo_title),
     SETTINGS(R.string.settings_title),
     HELP(R.string.help_title),
+    LITE(R.string.lite_title, lite = true),
+    LITE_MAP(R.string.lite_map_screen, lite = true),
+    LITE_JOINTS(R.string.lite_joints_screen, lite = true),
+    LITE_GRASP(R.string.lite_grasp_screen, lite = true),
+    LITE_SETTINGS(R.string.lite_settings_screen, lite = true),
 }
 
 /** Whole-app shell: a tiny back stack (no navigation library), the top bar, snackbars and the packet sheet. */
@@ -94,7 +104,7 @@ fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
                 controller.show(WindowInsetsCompat.Type.systemBars())
             }
         }
-        view.keepScreenOn = screen.landscape || screen == Screen.MOTION || screen == Screen.SERVO
+        view.keepScreenOn = screen.landscape || screen.lite || screen == Screen.MOTION || screen == Screen.SERVO
         onDispose { view.keepScreenOn = false }
     }
 
@@ -141,6 +151,11 @@ fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
                     Screen.SERVO -> ServoScreen(bus = servoBus)
                     Screen.SETTINGS -> SettingsScreen(prefs = prefs)
                     Screen.HELP -> HelpScreen()
+                    Screen.LITE -> LiteDashScreen(link = link, prefs = prefs, onConnect = { go(Screen.CONNECT) })
+                    Screen.LITE_MAP -> LiteMapScreen(link = link, onConnect = { go(Screen.CONNECT) })
+                    Screen.LITE_JOINTS -> LiteJointsScreen(link = link, onConnect = { go(Screen.CONNECT) })
+                    Screen.LITE_GRASP -> LiteGraspScreen(link = link, onConnect = { go(Screen.CONNECT) })
+                    Screen.LITE_SETTINGS -> LiteSettingsScreen()
                 }
             }
         }

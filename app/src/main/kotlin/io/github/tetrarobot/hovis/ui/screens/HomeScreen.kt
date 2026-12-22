@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.data.Prefs
+import io.github.tetrarobot.hovis.link.LinkKind
 import io.github.tetrarobot.hovis.link.LinkState
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.ui.Screen
@@ -39,6 +40,7 @@ import io.github.tetrarobot.hovis.ui.components.Glyph
 import io.github.tetrarobot.hovis.ui.components.GlyphIcon
 import io.github.tetrarobot.hovis.ui.components.SectionCard
 import io.github.tetrarobot.hovis.ui.components.StatusChip
+import io.github.tetrarobot.hovis.ui.components.usbFailureText
 import io.github.tetrarobot.hovis.ui.theme.HovisColors
 
 @Composable
@@ -86,6 +88,27 @@ fun HomeScreen(link: RobotLink, prefs: Prefs, onOpen: (Screen) -> Unit, onPacket
             } else {
                 modes.forEach { ModeCard(it, onOpen, Modifier.fillMaxWidth()) }
             }
+
+            Text(stringResource(R.string.home_lite_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.home_lite_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val liteModes = listOf(
+                ModeInfo(Screen.LITE, R.string.mode_lite, R.string.mode_lite_desc, Glyph.PLAY, HovisColors.Blue),
+                ModeInfo(Screen.LITE_MAP, R.string.mode_lite_map, R.string.mode_lite_map_desc, Glyph.UP, HovisColors.Green),
+                ModeInfo(Screen.LITE_JOINTS, R.string.mode_lite_joints, R.string.mode_lite_joints_desc, Glyph.TURN_RIGHT, HovisColors.Purple),
+                ModeInfo(Screen.LITE_GRASP, R.string.mode_lite_grasp, R.string.mode_lite_grasp_desc, Glyph.DOWN, HovisColors.Orange),
+            )
+            if (wide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    liteModes.forEach { ModeCard(it, onOpen, Modifier.weight(1f)) }
+                }
+            } else {
+                liteModes.forEach { ModeCard(it, onOpen, Modifier.fillMaxWidth()) }
+            }
+            TextButton(onClick = { onOpen(Screen.LITE_SETTINGS) }) { Text(stringResource(R.string.lite_settings_screen)) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 SmallAction(R.string.action_packets, onPackets, Modifier.weight(1f))
@@ -136,7 +159,10 @@ private fun ConnectionCard(state: LinkState, link: RobotLink, prefs: Prefs, onCo
             }
             is LinkState.Failed -> {
                 Text(stringResource(R.string.connect_failed_title), style = MaterialTheme.typography.titleMedium, color = HovisColors.Red)
-                Text(stringResource(R.string.connect_failed_body), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (state.kind == LinkKind.USB) usbFailureText(state.reason) else stringResource(R.string.connect_failed_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = { link.retry() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_retry)) }
                     OutlinedButton(onClick = onConnect, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_connect)) }

@@ -1,7 +1,9 @@
 package io.github.tetrarobot.hovis.data
 
 import android.content.Context
+import io.github.tetrarobot.hovis.lite.LiteSettings
 import io.github.tetrarobot.hovis.protocol.Drc
+import io.github.tetrarobot.hovis.protocol.Herkulex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,13 @@ class Prefs(context: Context) {
     private val _buttons = MutableStateFlow(loadButtons())
     val buttons: StateFlow<List<CustomButton>> = _buttons.asStateFlow()
 
+    private val _lite = MutableStateFlow(LiteJson.read(sp.getString(KEY_LITE, null)))
+    /** HOVIS Lite control settings (drive mode, calibration, sensor, autonomy, taught arm poses). */
+    val lite: StateFlow<LiteSettings> = _lite.asStateFlow()
+
+    /** Baud rate of the last USB-serial connection (the DRC's default is 115200). */
+    val usbBaud: Int get() = sp.getInt(KEY_USB_BAUD, Herkulex.DEFAULT_BAUD)
+
     val lastAddress: String? get() = sp.getString(KEY_LAST_ADDRESS, null)
     val lastName: String? get() = sp.getString(KEY_LAST_NAME, null)
 
@@ -47,6 +56,15 @@ class Prefs(context: Context) {
         val v = value.coerceIn(0, 1)
         _motionFlag.value = v
         sp.edit().putInt(KEY_MOTION_FLAG, v).apply()
+    }
+
+    fun setLite(value: LiteSettings) {
+        _lite.value = value
+        sp.edit().putString(KEY_LITE, LiteJson.write(value)).apply()
+    }
+
+    fun setUsbBaud(value: Int) {
+        sp.edit().putInt(KEY_USB_BAUD, value).apply()
     }
 
     fun setLastDevice(address: String, name: String) {
@@ -83,6 +101,8 @@ class Prefs(context: Context) {
         private const val KEY_BUTTONS = "custom_buttons"
         private const val KEY_LAST_ADDRESS = "last_address"
         private const val KEY_LAST_NAME = "last_name"
+        private const val KEY_LITE = "lite_settings"
+        private const val KEY_USB_BAUD = "usb_baud"
 
         val DEFAULT_BUTTONS = listOf(
             CustomButton("모션 1", CustomButton.Kind.MOTION, 1),

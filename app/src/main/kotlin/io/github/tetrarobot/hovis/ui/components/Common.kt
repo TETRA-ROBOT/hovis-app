@@ -42,7 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.data.Prefs
+import io.github.tetrarobot.hovis.link.LinkKind
 import io.github.tetrarobot.hovis.link.LinkState
+import io.github.tetrarobot.hovis.link.UsbFailure
 import io.github.tetrarobot.hovis.link.LogEntry
 import io.github.tetrarobot.hovis.link.RobotLink
 import io.github.tetrarobot.hovis.protocol.toHex
@@ -57,7 +59,7 @@ fun statusText(state: LinkState): String = when (state) {
     is LinkState.Connecting ->
         if (state.reconnect) stringResource(R.string.status_reconnecting, state.attempt, state.max)
         else stringResource(R.string.status_connecting, state.attempt, state.max)
-    is LinkState.Connected -> stringResource(R.string.status_connected, state.name)
+    is LinkState.Connected -> stringResource(R.string.status_connected, if (state.kind == LinkKind.USB) "USB · ${state.name}" else state.name)
     is LinkState.Failed -> stringResource(R.string.status_failed)
     LinkState.Demo -> stringResource(R.string.status_demo)
 }
@@ -96,6 +98,18 @@ fun StatusChip(state: LinkState, onClick: () -> Unit, modifier: Modifier = Modif
         }
     }
 }
+
+@Composable
+fun usbFailureText(r: UsbFailure?): String = stringResource(
+    when (r) {
+        UsbFailure.PERMISSION_DENIED -> R.string.usb_err_permission
+        UsbFailure.OPEN_FAILED -> R.string.usb_err_open
+        UsbFailure.NO_PORT -> R.string.usb_err_no_port
+        UsbFailure.UNPLUGGED -> R.string.usb_err_unplugged
+        UsbFailure.NOT_FOUND -> R.string.usb_err_not_found
+        UsbFailure.IO_ERROR, null -> R.string.usb_err_io
+    },
+)
 
 // ---- top bar ----------------------------------------------------------------------------
 

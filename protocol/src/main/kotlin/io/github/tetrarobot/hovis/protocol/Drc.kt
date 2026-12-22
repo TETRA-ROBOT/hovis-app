@@ -15,6 +15,8 @@ object Drc {
     const val CMD_CON_CHECK = 0x15
     const val CMD_PLAY_MOTION = 0x16
     const val CMD_PLAY_TASK = 0x17
+    const val CMD_PLAY_BUZZ = 0x18
+    const val CMD_STAT = 0x19
     const val CMD_REMOCON = 0x1D
 
     /** Number of selectable remote channels (0..9). */
@@ -34,11 +36,27 @@ object Drc {
         return CHANNEL_BASE + channel
     }
 
-    /** REMOCON: `FF FF 0A FD 1D cs1 cs2 [channel byte] 01 [code]`. */
-    fun remocon(code: Int, channel: Int = DEFAULT_CHANNEL): ByteArray {
+    /**
+     * REMOCON: `FF FF 0A FD 1D cs1 cs2 [channel byte] [length] [code]`.
+     * The DRC keeps a key in RAM 75 for 250 ms, so a held key is sent again every 125 ms with
+     * [length] (in 125 ms units) one higher each time.
+     */
+    fun remocon(code: Int, channel: Int = DEFAULT_CHANNEL, length: Int = 1): ByteArray {
         require(code in 0..0xFF) { "code must be a byte: $code" }
-        return Packet.build(ID, CMD_REMOCON, channelByte(channel), 0x01, code)
+        return Packet.build(ID, CMD_REMOCON, channelByte(channel), length.coerceIn(0, 240), code)
     }
+
+    /** STAT: the controller answers with its status error and error code. */
+    fun stat(): ByteArray = Packet.build(ID, CMD_STAT)
+
+    fun ramRead(addr: Int, length: Int): ByteArray = Packet.build(ID, CMD_RAM_READ, addr, length)
+
+    fun ramWrite(addr: Int, vararg values: Int): ByteArray = Packet.build(ID, CMD_RAM_WRITE, addr, values.size, *values)
+
+    fun eepRead(addr: Int, length: Int): ByteArray = Packet.build(ID, CMD_EEP_READ, addr, length)
+
+    /** PLAY_BUZZ: plays melody [no] (1..63) stored in the controller. */
+    fun playBuzz(no: Int): ByteArray = Packet.build(ID, CMD_PLAY_BUZZ, 0, no.coerceIn(0, 0xFF))
 
     /**
      * PLAY_MOTION: `FF FF 09 FD 16 cs1 cs2 [motion] [flag]`.

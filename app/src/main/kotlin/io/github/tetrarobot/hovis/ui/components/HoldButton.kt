@@ -48,11 +48,13 @@ fun HoldButton(
     modifier: Modifier = Modifier,
     repeatMs: Long = 0L,
     onDown: () -> Unit = {},
+    onUp: () -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
     var pressed by remember { mutableStateOf(false) }
     val fire by rememberUpdatedState(onFire)
     val down by rememberUpdatedState(onDown)
+    val up by rememberUpdatedState(onUp)
     val scope = rememberCoroutineScope()
     val bg = if (pressed) Color.Black.copy(alpha = 0.22f).compositeOver(color) else color
     Box(
@@ -87,6 +89,7 @@ fun HoldButton(
                     } finally {
                         job?.cancel()
                         pressed = false
+                        up()
                     }
                 }
             },
