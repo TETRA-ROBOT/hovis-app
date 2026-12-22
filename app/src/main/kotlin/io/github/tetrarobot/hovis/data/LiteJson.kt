@@ -8,6 +8,7 @@ import io.github.tetrarobot.hovis.lite.LiteSettings
 import io.github.tetrarobot.hovis.lite.NavSettings
 import io.github.tetrarobot.hovis.lite.OdomSettings
 import io.github.tetrarobot.hovis.lite.PsdSettings
+import io.github.tetrarobot.hovis.lite.RobotModel
 import io.github.tetrarobot.hovis.lite.Spot
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,6 +16,7 @@ import org.json.JSONObject
 /** HOVIS Lite settings <-> JSON for SharedPreferences. Unknown or missing fields keep their defaults. */
 object LiteJson {
     fun write(s: LiteSettings): String = JSONObject().apply {
+        put("model", s.model.name)
         put("driveMode", s.driveMode.name)
         put("autoRunTask", s.autoRunTask)
         put("motions", JSONObject().apply {
@@ -58,6 +60,7 @@ object LiteJson {
             val poses = gr.optJSONObject("poses") ?: JSONObject()
             val arms = gr.optJSONArray("arms")
             LiteSettings(
+                model = runCatching { RobotModel.valueOf(o.getString("model")) }.getOrDefault(d.model),
                 driveMode = runCatching { DriveMode.valueOf(o.getString("driveMode")) }.getOrDefault(d.driveMode),
                 autoRunTask = o.optBoolean("autoRunTask", d.autoRunTask),
                 motions = DriveMotions(m.intOrNull("forward"), m.intOrNull("backward"), m.intOrNull("left"), m.intOrNull("right"), m.intOrNull("stand")),

@@ -62,6 +62,12 @@ data class LiteState(
     val virtual: Boolean = false,
     val model: String = "",
     val firmware: String = "",
+    /** The robot chosen in the settings. */
+    val robot: RobotModel = RobotModel.LITE,
+    /** The robot the servo count points to, when it is not [robot]. */
+    val robotHint: RobotModel? = null,
+    /** A distance sensor is plugged in (autonomy needs one). */
+    val hasRangeSensor: Boolean = false,
     val config: DrcConfig? = null,
     val sensors: DrcSensors? = null,
     val servos: List<ServoState> = emptyList(),
@@ -140,8 +146,14 @@ class LiteController(
             override fun drive(cmd: Drive) = setDrive(cmd, manualCommand = false)
             override fun range(): Double? = this@LiteController.range()
             override fun moving(): Boolean = sensors?.playingMotion == true
-            override fun setHead(deg: Double, ms: Int) { scope.launch { moveJoints(mapOf(LiteJoints.HEAD_ID to deg), ms) } }
-            override fun headDeg(): Double = servos.firstOrNull { it.id == LiteJoints.HEAD_ID }?.deg ?: 0.0
+            override fun setHead(deg: Double, ms: Int) {
+                val head = _settings.value.model.headId ?: return
+                scope.launch { moveJoints(mapOf(head to deg), ms) }
+            }
+            override fun headDeg(): Double {
+                val head = _settings.value.model.headId ?: return 0.0
+                return servos.firstOrNull { it.id == head }?.deg ?: 0.0
+            }
             override fun log(msg: NavStatus) = event(if (msg.text == NavText.GAVE_UP || msg.text == NavText.NO_PATH) EventLevel.WARN else EventLevel.INFO, EventText.NAV, nav = msg)
         },
         settings = { _settings.value },
@@ -300,15 +312,36 @@ class LiteController(
         } else lowVoltSince = 0L
     }
 
+    private fun rangePort(s: DrcSensors): AdcPort = when (_settings.value.psd.port) {
+        1 -> s.port1
+        2 -> s.port2
+        else -> if (s.port1.type == 1 || s.port1.type == 2) s.port1 else s.port2
+    }
+
     /** PSD distance in cm, from the port in the settings (or whichever has a distance sensor). */
     fun range(): Double? {
         val s = sensors ?: return null
-        val p = when (_settings.value.psd.port) {
-            1 -> s.port1
-            2 -> s.port2
-            else -> if (s.port1.type == 1 || s.port1.type == 2) s.port1 else s.port2
-        }
-        return p.cm?.toDouble()
+        return rangePort(s).cm?.toDouble()
+    }
+
+    /** False when the controller reports no distance sensor on the port it would be read from. */
+    fun hasRangeSensor(): Boolean {
+        val s = sensors ?: return false
+        val t = rangePort(s).type
+        return t == 1 || t == 2
+    }
+
+    /** Another robot, when the controller's servo count says so: the user should switch to it. */
+    private fun modelHint(): RobotModel? {
+        val n = config?.servoIds?.size ?: return null
+        val m = RobotModel.ofServoCount(n) ?: return null
+        return m.takeIf { it != _settings.value.model }
+    }
+
+    /** Switches robot (joint table and starting walking speeds). */
+    fun setModel(m: RobotModel) {
+        updateSettings { it.withModel(m) }
+        publish()
     }
 
     /** The channel remote keys go out on: the app's (so the remote screen and this agree). */
@@ -433,7 +466,8 @@ class LiteController(
     /** Moves joints (deg by servo ID, clamped to their limits) together in [ms]. Turns their torque on. */
     suspend fun moveJoints(degById: Map<Int, Double>, ms: Int) {
         val p = port ?: return
-        val targets = degById.map { (id, deg) -> id to DrcRam.toPosition(LiteJoints.clamp(id, deg)) }
+        val model = _settings.value.model
+        val targets = degById.map { (id, deg) -> id to DrcRam.toPosition(LiteJoints.clamp(id, deg, model)) }
         for ((id, _) in targets) p.send(DrcRam.torque(id, true), "TORQUE ON $id", log = false)
         p.send(DrcRam.moveServos(targets, ms), "S_JOG ${targets.joinToString(",") { it.first.toString() }}")
     }
@@ -548,10 +582,24 @@ class LiteController(
         return true
     }
 
-    fun explore(minutes: Double? = null) = startNav { navigator.explore(minutes) }
-    fun scan() = startNav { navigator.scan() }
-    fun goTo(x: Double, y: Double, label: String = "") = startNav { navigator.goTo(x to y, label) }
-    fun goHome() = startNav { navigator.goHome() }
+    /**
+     * Autonomy that walks on its own needs the distance sensor: without one the robot would walk
+     * into whatever is in front of it (the HOVIS Fighter has none by default).
+     */
+    private fun startSensedNav(start: () -> Unit): Boolean {
+        if (connected && !hasRangeSensor()) {
+            navigator.setStatus(NavMode.IDLE, NavText.NO_SENSOR)
+            event(EventLevel.WARN, EventText.NAV, nav = navigator.status)
+            publish()
+            return false
+        }
+        return startNav(start)
+    }
+
+    fun explore(minutes: Double? = null) = startSensedNav { navigator.explore(minutes) }
+    fun scan() = startSensedNav { navigator.scan() }
+    fun goTo(x: Double, y: Double, label: String = "") = startSensedNav { navigator.goTo(x to y, label) }
+    fun goHome() = startSensedNav { navigator.goHome() }
     fun turn(deg: Double) = startNav { navigator.turn(deg) }
 
     fun calibrate(drive: Drive, ms: Long) = startNav {
@@ -627,6 +675,9 @@ class LiteController(
             virtual = virtual,
             model = model,
             firmware = firmware,
+            robot = _settings.value.model,
+            robotHint = modelHint(),
+            hasRangeSensor = hasRangeSensor(),
             config = config,
             sensors = sensors,
             servos = servos,

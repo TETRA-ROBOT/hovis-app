@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.lite.LiteJoints
+import io.github.tetrarobot.hovis.lite.RobotModel
 import io.github.tetrarobot.hovis.lite.ServoState
 import io.github.tetrarobot.hovis.link.LinkState
 import io.github.tetrarobot.hovis.link.RobotLink
@@ -79,18 +80,18 @@ fun LiteJointsScreen(link: RobotLink, onConnect: () -> Unit) {
             LiteJoints.Group.OTHER to R.string.lite_group_other,
         )
         for ((g, title) in groups) {
-            val list = s.servos.filter { LiteJoints.joint(it.id).group == g }
+            val list = s.servos.filter { LiteJoints.joint(it.id, s.robot).group == g }
             if (list.isEmpty()) continue
             SectionCard(stringResource(title)) {
-                list.forEach { sv -> JointRow(lite, sv, ms) }
+                list.forEach { sv -> JointRow(lite, sv, ms, s.robot) }
             }
         }
     }
 }
 
 @Composable
-private fun JointRow(lite: LiteUi, sv: ServoState, ms: Int) {
-    val j = LiteJoints.joint(sv.id)
+private fun JointRow(lite: LiteUi, sv: ServoState, ms: Int, robot: RobotModel) {
+    val j = LiteJoints.joint(sv.id, robot)
     var dragging by remember { mutableStateOf(false) }
     var value by remember { mutableFloatStateOf(sv.deg.toFloat()) }
     if (!dragging) value = sv.deg.toFloat()

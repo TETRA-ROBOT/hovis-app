@@ -1,8 +1,28 @@
 package io.github.tetrarobot.hovis.lite
 
+/** Which DRC-005T robot is connected. Both walk with the same remote keys; joints and speeds differ. */
+enum class RobotModel(val servoCount: Int, val headId: Int?) {
+    /** HOVIS Lite, 20 servos, head on servo 18. */
+    LITE(20, 18),
+    /** HOVIS Fighter, 17 servos, no head servo. */
+    FIGHTER(17, null);
+
+    companion object {
+        /** The model with this many servos, or null when it matches none. */
+        fun ofServoCount(n: Int): RobotModel? = entries.firstOrNull { it.servoCount == n }
+    }
+}
+
 /**
- * HOVIS Lite (20 DOF) joints: servo ID, part and limits in degrees (HOVIS Lite assembly manual and
- * DR-SIM humanoid_20.dhf, as in hovis-studio's humanoid-20 kit).
+ * Joint tables: servo ID, part and limits in degrees.
+ *
+ * HOVIS Lite (20 DOF): HOVIS Lite assembly manual and DR-SIM humanoid_20.dhf, as in hovis-studio's
+ * humanoid-20 kit.
+ *
+ * HOVIS Fighter (17 DOF): checked on a real robot on 2026-12-22. Servos 0/3 move the shoulders and
+ * 2/5 the elbows; 1/4 are the other shoulder joints by analogy with the Lite. The legs (6..15) and
+ * servo 16 were not identified one by one, so they keep plain numbers. The Fighter's ready pose
+ * holds the elbows near ±139°, so its arm limits are wider than the Lite's.
  */
 object LiteJoints {
     enum class Group { ARM, LEG, BODY, OTHER }
@@ -12,7 +32,7 @@ object LiteJoints {
         fun name(korean: Boolean) = if (korean) nameKo else nameEn
     }
 
-    val ALL: List<Joint> = listOf(
+    val LITE: List<Joint> = listOf(
         Joint(0, Group.ARM, "오른팔 어깨 앞뒤", "R shoulder pitch", -150.0, 150.0),
         Joint(1, Group.ARM, "오른팔 어깨 옆", "R shoulder roll", -115.0, 95.0),
         Joint(2, Group.ARM, "오른팔 팔꿈치", "R elbow", -115.0, 50.0),
@@ -35,10 +55,29 @@ object LiteJoints {
         Joint(19, Group.BODY, "허리 숙이기", "Waist bend", -85.0, 10.0),
     )
 
+    val FIGHTER: List<Joint> = listOf(
+        Joint(0, Group.ARM, "팔 0 어깨 앞뒤", "Arm 0 shoulder pitch", -150.0, 150.0),
+        Joint(1, Group.ARM, "팔 0 어깨 옆", "Arm 0 shoulder roll", -150.0, 150.0),
+        Joint(2, Group.ARM, "팔 0 팔꿈치", "Arm 0 elbow", -150.0, 150.0),
+        Joint(3, Group.ARM, "팔 1 어깨 앞뒤", "Arm 1 shoulder pitch", -150.0, 150.0),
+        Joint(4, Group.ARM, "팔 1 어깨 옆", "Arm 1 shoulder roll", -150.0, 150.0),
+        Joint(5, Group.ARM, "팔 1 팔꿈치", "Arm 1 elbow", -150.0, 150.0),
+    ) + (6..15).map { Joint(it, Group.LEG, "다리 서보 $it", "Leg servo $it", -150.0, 150.0) } +
+        Joint(16, Group.OTHER, "서보 16", "Servo 16", -150.0, 150.0)
+
+    /** The arm servos the grasp uses: the same on both robots. */
     val ARM_IDS = listOf(0, 1, 2, 3, 4, 5)
+
+    /** The Lite's head servo. */
     const val HEAD_ID = 18
 
-    fun joint(id: Int): Joint = ALL.firstOrNull { it.id == id } ?: Joint(id, Group.OTHER, "서보 $id", "Servo $id", -160.0, 160.0)
+    fun joints(model: RobotModel): List<Joint> = when (model) {
+        RobotModel.LITE -> LITE
+        RobotModel.FIGHTER -> FIGHTER
+    }
 
-    fun clamp(id: Int, deg: Double): Double = joint(id).clamp(deg)
+    fun joint(id: Int, model: RobotModel = RobotModel.LITE): Joint =
+        joints(model).firstOrNull { it.id == id } ?: Joint(id, Group.OTHER, "서보 $id", "Servo $id", -160.0, 160.0)
+
+    fun clamp(id: Int, deg: Double, model: RobotModel = RobotModel.LITE): Double = joint(id, model).clamp(deg)
 }

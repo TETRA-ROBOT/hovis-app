@@ -25,6 +25,8 @@ class VirtualDrc(
     private val room: List<Segment> = ROOM,
     private val noise: Double = 0.0,
     private val random: Random = Random.Default,
+    /** FIGHTER: 17 servos and no distance sensor. */
+    val model: RobotModel = RobotModel.LITE,
 ) {
     data class Segment(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
 
@@ -52,6 +54,10 @@ class VirtualDrc(
 
     init {
         for ((addr, hex) in REAL_DUMP) hexToBytes(hex).copyInto(ram, addr)
+        if (model != RobotModel.LITE) {
+            ram[34] = model.servoCount.toByte()
+            for (n in 0 until 32) ram[35 + n] = (if (n < model.servoCount) n else 0xFE).toByte()
+        }
         ram[16] = 0
         writeServoRam()
     }
@@ -88,8 +94,13 @@ class VirtualDrc(
             sv.deg = sv.from + (sv.to - sv.from) * k
         }
         writeServoRam()
-        ram[80] = 1 // PSD on ADC port 2
-        put16(83, measure())
+        if (model == RobotModel.FIGHTER) {
+            ram[80] = 0 // nothing on ADC port 2
+            put16(83, 0)
+        } else {
+            ram[80] = 1 // PSD on ADC port 2
+            put16(83, measure())
+        }
         put16(101, (now / 1.6).toInt() % 60000)
     }
 

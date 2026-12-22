@@ -15,6 +15,7 @@ import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.util.SerialInputOutputManager
 import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.lite.DrcPort
+import io.github.tetrarobot.hovis.lite.OdomSettings
 import io.github.tetrarobot.hovis.lite.VirtualDrc
 import io.github.tetrarobot.hovis.link.UsbSerial.usbDevice
 import io.github.tetrarobot.hovis.protocol.Control
@@ -214,7 +215,12 @@ class RobotLink(context: Context, private val prefs: Prefs) : DrcPort {
     fun startDemo() {
         disconnect()
         synchronized(lock) {
-            sim = VirtualDrc(psd = { prefs.lite.value.psd }, noise = 0.05)
+            val m = prefs.lite.value.model
+            val speed = OdomSettings.defaultsFor(m)
+            sim = VirtualDrc(
+                psd = { prefs.lite.value.psd }, speedForward = speed.forward, speedBackward = speed.backward, speedTurn = speed.turn,
+                noise = 0.05, model = m,
+            )
             simTime = System.currentTimeMillis()
         }
         _state.value = LinkState.Demo

@@ -34,6 +34,7 @@ import io.github.tetrarobot.hovis.lite.DriveMode
 import io.github.tetrarobot.hovis.lite.DriveMotions
 import io.github.tetrarobot.hovis.lite.LiteSettings
 import io.github.tetrarobot.hovis.lite.NavMode
+import io.github.tetrarobot.hovis.lite.RobotModel
 import io.github.tetrarobot.hovis.ui.components.SectionCard
 import io.github.tetrarobot.hovis.ui.theme.HovisColors
 
@@ -52,6 +53,18 @@ fun LiteSettingsScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LiteHeader(lite)
+
+        SectionCard(stringResource(R.string.lite_set_robot)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RobotModel.entries.forEach { m ->
+                    FilterChip(st.model == m, { lite.run { setModel(m) } }, { Text(robotName(m)) })
+                }
+            }
+            Text(
+                stringResource(if (st.model == RobotModel.FIGHTER) R.string.lite_set_robot_fighter_help else R.string.lite_set_robot_lite_help),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         SectionCard(stringResource(R.string.lite_set_drive)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -95,9 +108,11 @@ fun LiteSettingsScreen() {
         }
 
         SectionCard(stringResource(R.string.lite_set_psd)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!st.psd.onHead, { set { it.copy(psd = it.psd.copy(onHead = false)) } }, { Text(stringResource(R.string.lite_set_psd_body)) })
-                FilterChip(st.psd.onHead, { set { it.copy(psd = it.psd.copy(onHead = true)) } }, { Text(stringResource(R.string.lite_set_psd_head)) })
+            if (st.model.headId != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(!st.psd.onHead, { set { it.copy(psd = it.psd.copy(onHead = false)) } }, { Text(stringResource(R.string.lite_set_psd_body)) })
+                    FilterChip(st.psd.onHead, { set { it.copy(psd = it.psd.copy(onHead = true)) } }, { Text(stringResource(R.string.lite_set_psd_head)) })
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0, 1, 2).forEach { p ->

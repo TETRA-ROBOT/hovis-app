@@ -178,4 +178,51 @@ class LiteTest {
         assertEquals(4, jogs) // open, close, squeeze, lift
         c.detach()
     }
+
+    @Test
+    fun fighterHasItsOwnJointsAndSpeeds() {
+        val s = LiteSettings().withModel(RobotModel.FIGHTER)
+        assertEquals(RobotModel.FIGHTER, s.model)
+        assertEquals(17.0, s.odom.forward, 0.0)
+        assertEquals(13.0, s.odom.backward, 0.0)
+        assertEquals(80.0, s.odom.turn, 0.0)
+        assertTrue(!s.psd.onHead)
+        // the Fighter's ready pose holds its elbows near -139 deg, past the Lite's limit
+        assertEquals(-139.0, LiteJoints.clamp(2, -139.0, RobotModel.FIGHTER), 0.0)
+        assertEquals(-115.0, LiteJoints.clamp(2, -139.0, RobotModel.LITE), 0.0)
+        assertEquals(17, LiteJoints.joints(RobotModel.FIGHTER).size)
+        assertEquals(RobotModel.FIGHTER, RobotModel.ofServoCount(17))
+        assertEquals(s, s.withModel(RobotModel.FIGHTER)) // choosing it again keeps a calibration
+    }
+
+    @Test
+    fun fighterIsRecognisedAndDoesNotWalkBlind() = runTest {
+        val sim = VirtualDrc(speedForward = 17.0, speedBackward = 13.0, speedTurn = 80.0, model = RobotModel.FIGHTER)
+        val (c, port) = newController(sim)
+        advanceTimeBy(2000)
+        val st = c.state.value
+        assertEquals(LiteConn.ONLINE, st.conn)
+        assertEquals(17, st.servos.size)
+        assertEquals(RobotModel.FIGHTER, st.robotHint)
+        assertTrue(!st.hasRangeSensor)
+
+        val before = port.sent.size
+        assertTrue(!c.explore())
+        assertTrue(!c.goTo(50.0, 0.0))
+        advanceTimeBy(2000)
+        assertEquals(NavText.NO_SENSOR, c.state.value.nav.status.text)
+        assertTrue(port.sent.drop(before).all { (it[4].toInt() and 0xFF) in setOf(Drc.CMD_EEP_READ, Drc.CMD_RAM_READ) })
+        assertEquals(0.0, sim.x, 0.0)
+
+        c.setModel(RobotModel.FIGHTER)
+        advanceTimeBy(500)
+        assertNull(c.state.value.robotHint)
+        assertEquals(17.0, c.settings.value.odom.forward, 0.0)
+        // driving by hand still works
+        repeat(8) { c.drive(Drive.FORWARD); advanceTimeBy(250) }
+        c.drive(Drive.STOP)
+        advanceTimeBy(2000)
+        assertTrue("walked ${sim.x} cm", sim.x > 15)
+        c.detach()
+    }
 }

@@ -17,7 +17,19 @@ data class OdomSettings(
     val turn: Double = 20.0, // deg/s
     /** Count time only while the controller says a motion is playing (RAM 68). */
     val needMotionFlag: Boolean = true,
-)
+) {
+    companion object {
+        /**
+         * Starting speeds for each robot. The Lite's are a guess until calibrated. The Fighter's were
+         * measured on a real robot with the default task (2026-12-22): about 20 cm forward with the
+         * motion flag on for 1.2 s, the same back in 1.5 s, and about 80 deg in a 1 s turn.
+         */
+        fun defaultsFor(model: RobotModel): OdomSettings = when (model) {
+            RobotModel.LITE -> OdomSettings()
+            RobotModel.FIGHTER -> OdomSettings(forward = 17.0, backward = 13.0, turn = 80.0)
+        }
+    }
+}
 
 data class PsdSettings(
     /** Where the distance sensor is: on the body (turns with the robot) or on the head (turns with servo 18). */
@@ -81,6 +93,8 @@ enum class GraspAction { PICK, PLACE, OPEN, CLOSE, LIFT, HOME }
 data class Spot(val name: String, val x: Double, val y: Double)
 
 data class LiteSettings(
+    /** The robot the joint names, limits and starting speeds are for. */
+    val model: RobotModel = RobotModel.LITE,
     val driveMode: DriveMode = DriveMode.REMOCON,
     /** Remote mode: start the robot's task when it is not running. */
     val autoRunTask: Boolean = true,
@@ -94,4 +108,9 @@ data class LiteSettings(
     val minVolts: Double = 7.0,
     /** A held drive button must be refreshed within this, or the robot stops (ms). */
     val deadmanMs: Long = 700,
-)
+) {
+    /** Switches robot: its joint table and its starting walking speeds (a calibration is replaced). */
+    fun withModel(m: RobotModel): LiteSettings =
+        if (m == model) this
+        else copy(model = m, odom = OdomSettings.defaultsFor(m).copy(needMotionFlag = odom.needMotionFlag), psd = if (m.headId == null) psd.copy(onHead = false) else psd)
+}

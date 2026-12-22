@@ -50,6 +50,7 @@ import io.github.tetrarobot.hovis.lite.LiteEvent
 import io.github.tetrarobot.hovis.lite.LiteState
 import io.github.tetrarobot.hovis.lite.NavStatus
 import io.github.tetrarobot.hovis.lite.NavText
+import io.github.tetrarobot.hovis.lite.RobotModel
 import io.github.tetrarobot.hovis.ui.components.Glyph
 import io.github.tetrarobot.hovis.ui.components.GlyphIcon
 import io.github.tetrarobot.hovis.ui.components.HoldButton
@@ -112,8 +113,43 @@ fun connColor(c: LiteConn): Color = when (c) {
 @Composable
 fun LiteHeader(lite: LiteUi, modifier: Modifier = Modifier) {
     val s by lite.state.collectAsState()
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HeaderBar(lite, s)
+        s.robotHint?.let { RobotHint(lite, s, it) }
+    }
+}
+
+/** The servo count says another robot is connected than the one chosen in the settings. */
+@Composable
+private fun RobotHint(lite: LiteUi, s: LiteState, hint: RobotModel) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = HovisColors.Orange.copy(alpha = 0.15f),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.lite_robot_hint, s.servos.size, robotName(hint), robotName(s.robot)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(onClick = { lite.run { setModel(hint) } }) { Text(stringResource(R.string.lite_robot_switch, robotName(hint))) }
+        }
+    }
+}
+
+@Composable
+fun robotName(m: RobotModel): String = stringResource(
+    when (m) {
+        RobotModel.LITE -> R.string.robot_lite
+        RobotModel.FIGHTER -> R.string.robot_fighter
+    },
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HeaderBar(lite: LiteUi, s: LiteState) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         shadowElevation = 1.dp,
@@ -138,7 +174,11 @@ fun LiteHeader(lite: LiteUi, modifier: Modifier = Modifier) {
                     }
                     Text(
                         stringResource(R.string.lite_distance_short) + " " +
-                            (s.range?.let { "%.0f cm".format(it) } ?: if (sn == null) "–" else stringResource(R.string.lite_nothing_near)),
+                            (s.range?.let { "%.0f cm".format(it) } ?: when {
+                                sn == null -> "–"
+                                !s.hasRangeSensor -> stringResource(R.string.lite_no_sensor_short)
+                                else -> stringResource(R.string.lite_nothing_near)
+                            }),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (s.drive != Drive.STOP) Text(driveText(s.drive), style = MaterialTheme.typography.bodyMedium, color = HovisColors.Orange)
@@ -259,6 +299,7 @@ fun navText(n: NavStatus): String = when (n.text) {
     NavText.LOW_BATTERY -> stringResource(R.string.nav_low_battery)
     NavText.MANUAL_TAKEOVER -> stringResource(R.string.ev_manual)
     NavText.ERROR -> stringResource(R.string.nav_error)
+    NavText.NO_SENSOR -> stringResource(R.string.nav_no_sensor)
 }
 
 @Composable

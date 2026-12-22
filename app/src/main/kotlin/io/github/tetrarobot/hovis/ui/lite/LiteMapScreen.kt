@@ -132,6 +132,9 @@ private fun Controls(
         } else {
             Text(stringResource(R.string.lite_tap_map), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (s.sensors != null && !s.hasRangeSensor) {
+            Text(stringResource(R.string.lite_map_no_sensor), style = MaterialTheme.typography.bodyMedium, color = HovisColors.Orange)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { lite.run { explore() } }) { Text(stringResource(R.string.lite_explore, settings.nav.exploreMinutes.toInt())) }
             Button(onClick = { lite.run { scan() } }) { Text(stringResource(R.string.lite_scan)) }
