@@ -17,6 +17,8 @@
 
     <!-- Demo mode works without Bluetooth, so do not hide the app from such devices. -->
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <!-- Servo test talks to a USB-serial adapter over USB OTG; phones without host mode still get the app. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <application
         android:name=".HovisApplication"

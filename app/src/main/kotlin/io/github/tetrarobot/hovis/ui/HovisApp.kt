@@ -36,6 +36,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import io.github.tetrarobot.hovis.R
 import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.link.RobotLink
+import io.github.tetrarobot.hovis.link.ServoBus
 import io.github.tetrarobot.hovis.ui.components.ScreenTopBar
 import io.github.tetrarobot.hovis.ui.screens.ConnectScreen
 import io.github.tetrarobot.hovis.ui.screens.FighterScreen
@@ -44,6 +45,7 @@ import io.github.tetrarobot.hovis.ui.screens.HomeScreen
 import io.github.tetrarobot.hovis.ui.screens.MotionScreen
 import io.github.tetrarobot.hovis.ui.screens.PacketSheet
 import io.github.tetrarobot.hovis.ui.screens.RemoteScreen
+import io.github.tetrarobot.hovis.ui.screens.ServoScreen
 import io.github.tetrarobot.hovis.ui.screens.SettingsScreen
 
 enum class Screen(val titleRes: Int, val landscape: Boolean = false) {
@@ -52,13 +54,14 @@ enum class Screen(val titleRes: Int, val landscape: Boolean = false) {
     REMOTE(R.string.remote_title, landscape = true),
     FIGHTER(R.string.fighter_title, landscape = true),
     MOTION(R.string.motion_title),
+    SERVO(R.string.servo_title),
     SETTINGS(R.string.settings_title),
     HELP(R.string.help_title),
 }
 
 /** Whole-app shell: a tiny back stack (no navigation library), the top bar, snackbars and the packet sheet. */
 @Composable
-fun HovisApp(link: RobotLink, prefs: Prefs) {
+fun HovisApp(link: RobotLink, prefs: Prefs, servoBus: ServoBus) {
     var stackNames by rememberSaveable { mutableStateOf(listOf(Screen.HOME.name)) }
     val screen = Screen.valueOf(stackNames.last())
     var showPackets by rememberSaveable { mutableStateOf(false) }
@@ -91,7 +94,7 @@ fun HovisApp(link: RobotLink, prefs: Prefs) {
                 controller.show(WindowInsetsCompat.Type.systemBars())
             }
         }
-        view.keepScreenOn = screen.landscape || screen == Screen.MOTION
+        view.keepScreenOn = screen.landscape || screen == Screen.MOTION || screen == Screen.SERVO
         onDispose { view.keepScreenOn = false }
     }
 
@@ -135,6 +138,7 @@ fun HovisApp(link: RobotLink, prefs: Prefs) {
                     Screen.REMOTE -> RemoteScreen(link = link, prefs = prefs)
                     Screen.FIGHTER -> FighterScreen(link = link, prefs = prefs)
                     Screen.MOTION -> MotionScreen(link = link, prefs = prefs)
+                    Screen.SERVO -> ServoScreen(bus = servoBus)
                     Screen.SETTINGS -> SettingsScreen(prefs = prefs)
                     Screen.HELP -> HelpScreen()
                 }

@@ -77,6 +77,7 @@ fun HomeScreen(link: RobotLink, prefs: Prefs, onOpen: (Screen) -> Unit, onPacket
                 ModeInfo(Screen.REMOTE, R.string.mode_remote, R.string.mode_remote_desc, Glyph.UP, HovisColors.Orange),
                 ModeInfo(Screen.FIGHTER, R.string.mode_fighter, R.string.mode_fighter_desc, Glyph.TURN_RIGHT, HovisColors.Red),
                 ModeInfo(Screen.MOTION, R.string.mode_motion, R.string.mode_motion_desc, Glyph.PLAY, HovisColors.Green),
+                ModeInfo(Screen.SERVO, R.string.mode_servo, R.string.mode_servo_desc, Glyph.TURN_LEFT, HovisColors.Purple),
             )
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

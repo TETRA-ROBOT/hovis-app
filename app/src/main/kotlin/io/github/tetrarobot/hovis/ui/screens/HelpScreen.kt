@@ -116,6 +116,14 @@ fun HelpScreen() {
             ).forEach { Body("• " + stringResource(it)) }
         }
 
+        SectionCard(stringResource(R.string.mode_servo) + " · " + stringResource(R.string.servo_help_title)) {
+            SERVO_HELP_STEPS.forEachIndexed { i, res -> Step(i + 1, stringResource(res)) }
+        }
+
+        SectionCard(stringResource(R.string.servo_help_trouble_title)) {
+            SERVO_HELP_TIPS.forEach { Body("• " + stringResource(it)) }
+        }
+
         SectionCard(stringResource(R.string.help_teacher_title)) {
             Body(stringResource(R.string.help_teacher_body))
         }
@@ -139,7 +147,7 @@ private fun Body(text: String) {
 }
 
 @Composable
-private fun Step(n: Int, text: String) {
+internal fun Step(n: Int, text: String) {
     Row(verticalAlignment = Alignment.Top) {
         Box(Modifier.size(28.dp).background(HovisColors.Blue, CircleShape), contentAlignment = Alignment.Center) {
             Text("$n", color = Color.White, style = MaterialTheme.typography.labelLarge)
@@ -173,3 +181,13 @@ private fun CodeTable(rows: List<Pair<String, Control>>) {
         }
     }
 }
+
+/** How-to for the USB servo test; shared with the card at the top of that screen. */
+val SERVO_HELP_STEPS = listOf(
+    R.string.servo_help_step1, R.string.servo_help_step2, R.string.servo_help_step3,
+    R.string.servo_help_step4, R.string.servo_help_step5,
+)
+val SERVO_HELP_TIPS = listOf(
+    R.string.servo_help_tip1, R.string.servo_help_tip2, R.string.servo_help_tip3,
+    R.string.servo_help_tip4, R.string.servo_help_tip5,
+)
