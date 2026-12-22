@@ -126,8 +126,11 @@
     <string name="settings_buttons">My buttons</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_about_body">Controls HOVIS educational robots over Bluetooth (DRI-0010). Open source, Apache-2.0.</string>
+    <string name="settings_about_body">Controls HOVIS educational robots over Bluetooth (DRI-0010) or a USB cable. Open source, Apache-2.0.</string>
     <string name="settings_reset_done">Default buttons restored</string>
+    <string name="settings_latest_release">Get the latest version (GitHub)</string>
+    <string name="settings_latest_release_help">Download the newest hovis-app-x.y.z.apk from GitHub Releases and open it. If it will not install, uninstall this app first, then install it.</string>
+    <string name="settings_no_browser">Could not open a web browser. Please visit %1$s</string>
 
     <string name="packets_title">Packets</string>
     <string name="packets_clear">Clear</string>

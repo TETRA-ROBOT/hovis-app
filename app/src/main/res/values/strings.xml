@@ -131,8 +131,11 @@
     <string name="settings_buttons">내 버튼</string>
     <string name="settings_about">앱 정보</string>
     <string name="settings_version">버전 %1$s</string>
-    <string name="settings_about_body">HOVIS 교육용 로봇을 블루투스(DRI-0010)로 조종하는 앱이에요. Apache-2.0 오픈소스.</string>
+    <string name="settings_about_body">HOVIS 교육용 로봇을 블루투스(DRI-0010)나 USB 케이블로 조종하는 앱이에요. Apache-2.0 오픈소스.</string>
     <string name="settings_reset_done">기본 버튼으로 되돌렸어요</string>
+    <string name="settings_latest_release">최신 버전 받기 (GitHub)</string>
+    <string name="settings_latest_release_help">GitHub Releases 에서 최신 hovis-app-x.y.z.apk 를 받아 열어요. 설치가 안 되면 지금 앱을 지우고 다시 설치해요.</string>
+    <string name="settings_no_browser">웹 브라우저를 열 수 없어요. %1$s 에 들어가 주세요.</string>
 
     <string name="packets_title">패킷 보기</string>
     <string name="packets_clear">지우기</string>

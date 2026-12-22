@@ -1,5 +1,8 @@
 package io.github.tetrarobot.hovis.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,6 +33,9 @@ import io.github.tetrarobot.hovis.data.Prefs
 import io.github.tetrarobot.hovis.protocol.Drc
 import io.github.tetrarobot.hovis.ui.components.SectionCard
 
+/** The newest GitHub release; GitHub redirects /latest to the current tag's page with the APK. */
+private const val RELEASES_URL = "https://github.com/TETRA-ROBOT/hovis-app/releases/latest"
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(prefs: Prefs) {
@@ -39,6 +46,7 @@ fun SettingsScreen(prefs: Prefs) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
     }
     val resetDone = stringResource(R.string.settings_reset_done)
+    val noBrowser = stringResource(R.string.settings_no_browser, RELEASES_URL)
 
     Column(
         Modifier
@@ -82,6 +90,18 @@ fun SettingsScreen(prefs: Prefs) {
             Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.settings_about_body), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.settings_company), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
+                } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+                }
+            }) { Text(stringResource(R.string.settings_latest_release)) }
+            Text(
+                stringResource(R.string.settings_latest_release_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 stringResource(R.string.settings_license),
                 style = MaterialTheme.typography.bodySmall,
