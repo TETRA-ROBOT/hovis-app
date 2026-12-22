@@ -135,7 +135,7 @@ class ServoBus(context: Context) {
                 return@launch
             }
             parser.clear()
-            while (frames.tryReceive().isSuccess) Unit
+            drainFrames()
             val manager = SerialInputOutputManager(p, object : SerialInputOutputManager.Listener {
                 override fun onNewData(data: ByteArray) {
                     for (f in parser.feed(data)) {
@@ -204,7 +204,7 @@ class ServoBus(context: Context) {
      */
     suspend fun request(packet: ByteArray, id: Int, cmd: Int, label: String, timeoutMs: Long = 100, log: Boolean = true): Herkulex.Frame? =
         busLock.withLock {
-            while (frames.tryReceive().isSuccess) Unit // drop stale replies
+            drainFrames() // drop stale replies
             if (!write(packet, label, log)) return@withLock null
             val reply = withTimeoutOrNull(timeoutMs) {
                 var f = frames.receive()
@@ -221,6 +221,13 @@ class ServoBus(context: Context) {
             }
             reply
         }
+
+    /** Throws away frames nobody is waiting for. */
+    private fun drainFrames() {
+        while (frames.tryReceive().isSuccess) {
+            // discard
+        }
+    }
 
     private suspend fun write(packet: ByteArray, label: String, log: Boolean): Boolean {
         val p = synchronized(this) { port }
